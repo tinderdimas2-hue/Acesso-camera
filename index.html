@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Câmera com Foto</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 20px;
+    }
+    video, canvas, img {
+      margin-top: 15px;
+      max-width: 100%;
+      border: 2px solid #333;
+      border-radius: 8px;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      border: none;
+      border-radius: 5px;
+      background-color: #007BFF;
+      color: white;
+    }
+    button:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Abrir Câmera e Tirar Foto</h1>
+  <button id="abrirCamera">Abrir Câmera</button>
+  <video id="video" autoplay playsinline></video>
+  <button id="tirarFoto" style="display:none;">Tirar Foto</button>
+  <canvas id="canvas" style="display:none;"></canvas>
+  <div id="resultado"></div>
+
+  <script>
+    const abrirCameraBtn = document.getElementById('abrirCamera');
+    const tirarFotoBtn = document.getElementById('tirarFoto');
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const resultado = document.getElementById('resultado');
+
+    abrirCameraBtn.addEventListener('click', async () => {
+      try {
+        // tenta abrir a câmera traseira
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" }
+        });
+        video.srcObject = stream;
+        tirarFotoBtn.style.display = "inline-block";
+      } catch (error) {
+        // fallback: abre qualquer câmera disponível
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+          video.srcObject = stream;
+          tirarFotoBtn.style.display = "inline-block";
+        } catch (err) {
+          alert("Não foi possível acessar nenhuma câmera: " + err.message);
+        }
+      }
+    });
+
+    tirarFotoBtn.addEventListener('click', () => {
+      const context = canvas.getContext('2d');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      const img = document.createElement('img');
+      img.src = canvas.toDataURL('image/png');
+      resultado.innerHTML = "";
+      resultado.appendChild(img);
+    });
+  </script>
+</body>
+</html>
